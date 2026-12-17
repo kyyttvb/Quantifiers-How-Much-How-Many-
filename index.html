@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantifiers: At the Restaurant &amp; Café</title>
+<link rel="icon" type="image/png" href="favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       BASE DESIGN TOKENS & DYNAMIC SECTION GRADIENTS
+       ========================================================================== */
+    :root {
+      --bg-grad: linear-gradient(135deg, #ccfbf1 0%, #e0f2fe 50%, #f0fdf4 100%);
+      --accent: #0d9488;
+      --accent-soft: #ccfbf1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-grad);
+      background-size: 200% 200%;
+      animation: gradientShift 14s ease infinite;
+      color: #1e293b;
+      transition: background 0.7s ease;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Section-specific soft colorful gradients */
+    body[data-theme="mint"] {
+      background: linear-gradient(135deg, #d1fae5 0%, #ccfbf1 45%, #e0f2fe 100%);
+    }
+    body[data-theme="sky"] {
+      background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 50%, #ede9fe 100%);
+    }
+    body[data-theme="lavender"] {
+      background: linear-gradient(135deg, #ede9fe 0%, #e0e7ff 50%, #fce7f3 100%);
+    }
+    body[data-theme="peach"] {
+      background: linear-gradient(135deg, #ffedd5 0%, #fee2e2 50%, #fef3c7 100%);
+    }
+
+    /* Frosted glass slide card */
+    .slide-card {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
+      animation: slideEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideEnter {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Floating food icons for Slide 1 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+    .float-1 { animation: floatSlow 3.6s ease-in-out infinite; }
+    .float-2 { animation: floatSlow 4.2s ease-in-out infinite 0.5s; }
+    .float-3 { animation: floatSlow 3.8s ease-in-out infinite 1s; }
+    .float-4 { animation: floatSlow 4.5s ease-in-out infinite 0.2s; }
+
+    /* Bounce & shake feedback animations */
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.06); }
+      75% { transform: scale(0.97); }
+      100% { transform: scale(1); }
+    }
+    .animate-bounce-pop { animation: popBounce 0.38s ease; }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    .animate-shake { animation: gentleShake 0.36s ease; }
+
+    /* Interactive 3D flip card for Slide 2 */
+    .flip-wrap { perspective: 1000px; }
+    .flip-inner {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      position: relative;
+    }
+    .flip-wrap.is-flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      position: absolute;
+      inset: 0;
+    }
+
+    /* Confetti burst particles */
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      z-index: 100;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    /* Progress dot active state */
+    .progress-dot {
+      transition: all 0.25s ease;
+    }
+    .progress-dot.active {
+      width: 24px;
+      background-color: #0f172a;
+    }
+  </style>
+</head>
+<body data-theme="mint">
+
+  <!-- TOP ANIMATED PROGRESS BAR -->
+  <div class="fixed top-0 left-0 right-0 h-1.5 bg-white/40 z-50">
+    <div id="top-progress" class="h-full bg-gradient-to-r from-teal-500 via-indigo-500 to-rose-500 transition-all duration-500" style="width: 7.14%;"></div>
+  </div>
+
+  <!-- HEADER: BRAND & COUNTER -->
+  <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-2 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-white/80 shadow-sm flex items-center justify-center text-lg">☕</div>
+      <div class="leading-tight">
+        <div class="text-sm font-extrabold text-slate-900 tracking-tight">Quantifiers</div>
+        <div class="text-xs font-medium text-slate-500">At the Restaurant &amp; Café • A1–A2</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span id="slide-counter" class="px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-sm border border-white text-xs sm:text-sm font-extrabold text-slate-700 shadow-sm">
+        1 / 14
+      </span>
+    </div>
+  </header>
+
+  <!-- MAIN SLIDE STAGE -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-center">
+    <div id="slide-stage" class="w-full"></div>
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-6 pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <button id="btn-prev" type="button" class="px-5 py-2.5 rounded-full bg-white/85 hover:bg-white text-slate-700 font-bold text-sm shadow-sm border border-white transition disabled:opacity-35 disabled:cursor-not-allowed flex items-center gap-2">
+      <span>←</span>
+      <span>Previous</span>
+    </button>
+
+    <!-- Clickable Progress Dots -->
+    <div id="dots-container" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
+
+    <button id="btn-next" type="button" class="px-6 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition disabled:opacity-35 disabled:cursor-not-allowed flex items-center gap-2">
+      <span>Next</span>
+      <span>→</span>
+    </button>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       SLIDE DATA & INTERACTIVE STATE
+       ========================================================================== */
+    const TOTAL_SLIDES = 14;
+
+    const THEME_MAP = {
+      1: "mint",
+      2: "mint",
+      3: "mint",
+      4: "sky",
+      5: "sky",
+      6: "sky",
+      7: "lavender",
+      8: "lavender",
+      9: "lavender",
+      10: "mint",
+      11: "peach",
+      12: "peach",
+      13: "sky",
+      14: "lavender"
+    };
+
+    const state = {
+      current: 1,
+      // Slide 3: Sort It game
+      sortIndex: 0,
+      sortScore: 0,
+      sortFeedback: "",
+      sortItems: [
+        { word: "water", emoji: "💧", type: "uncountable", ua: "вода" },
+        { word: "portion", emoji: "🍽️", type: "countable", ua: "порція" },
+        { word: "money", emoji: "💰", type: "uncountable", ua: "гроші" },
+        { word: "queue", emoji: "🚶‍♂️", type: "countable", ua: "черга" },
+        { word: "sugar", emoji: "🍬", type: "uncountable", ua: "цукор" },
+        { word: "egg", emoji: "🥚", type: "countable", ua: "яйце" },
+        { word: "soup", emoji: "🥣", type: "uncountable", ua: "суп" },
+        { word: "table", emoji: "🪑", type: "countable", ua: "стіл" },
+        { word: "cheese", emoji: "🧀", type: "uncountable", ua: "сир" },
+        { word: "customer", emoji: "🧑", type: "countable", ua: "клієнт" }
+      ],
+      // Slide 6: Check 1 (many, much, a lot of)
+      check1Answers: {},
+      // Slide 9: Vibe check (positive vs negative)
+      vibeAnswers: {},
+      // Slide 12: Check 2 (too / enough)
+      check2Answers: {},
+      // Slide 13: Final Boss Quiz
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      quizSelected: null,
+      quizFinished: false
+    };
+
+    const CHECK1_DATA = [
+      { id: 0, text: "There isn't ___ milk in my coffee.", correct: "much", options: ["many", "much", "a lot of"], ua: "milk — незлічуване, речення заперечне (-)" },
+      { id: 1, text: "How ___ vegetarian options are on the menu?", correct: "many", options: ["many", "much", "a lot of"], ua: "options — злічувана множина у питанні (?)" },
+      { id: 2, text: "We have ___ food on the table!", correct: "a lot of", options: ["many", "much", "a lot of"], ua: "food — ствердження (+), тому беремо супергероя a lot of" },
+      { id: 3, text: "Are there ___ people in the queue?", correct: "many", options: ["many", "much", "a lot of"], ua: "people — злічувана множина у питанні (?)" },
+      { id: 4, text: "How ___ money do we need to split the bill?", correct: "much", options: ["many", "much", "a lot of"], ua: "money — завжди незлічуване в англійській!" }
+    ];
+
+    const VIBE_DATA = [
+      { id: 0, sentence: "There are <strong>few</strong> clean forks on the table.", correct: "neg", ua: "Дуже мало, майже немає чистих виделок (проблема)." },
+      { id: 1, sentence: "Add <strong>a little</strong> milk to my tea, please.", correct: "pos", ua: "Трохи молока є, і цього достатньо (позитивно)." },
+      { id: 2, sentence: "We have <strong>little</strong> money left in cash.", correct: "neg", ua: "Грошей майже не залишилося (проблема)." },
+      { id: 3, sentence: "I have <strong>a few</strong> vouchers for a discount!", correct: "pos", ua: "Є кілька ваучерів — супер, вистачить!" }
+    ];
+
+    const CHECK2_DATA = [
+      { id: 0, text: "This portion is ___ big! I can't eat it all.", correct: "too", options: ["too", "enough"], ua: "Перед прикметником (big) у значенні «занадто» → too." },
+      { id: 1, text: "Do we have ___ chairs for everyone?", correct: "enough", options: ["too", "enough"], ua: "Перед іменником (chairs) → enough." },
+      { id: 2, text: "The tea isn't sweet ___ for me.", correct: "enough", options: ["too", "enough"], ua: "ПІСЛЯ прикметника (sweet) → enough." },
+      { id: 3, text: "There is ___ much sugar in this juice!", correct: "too", options: ["too", "enough"], ua: "Too much + незлічуване («занадто багато»)." },
+      { id: 4, text: "Waiter, this steak is ___ cold.", correct: "too", options: ["too", "enough"], ua: "Занадто холодний (проблема) → too cold." }
+    ];
+
+    const BOSS_QUIZ = [
+      {
+        q: "How ___ bottles of water should we order for the table?",
+        options: ["much", "many", "a little"],
+        correct: "many",
+        why: "bottles — злічувані (множина), тому How many."
+      },
+      {
+        q: "The queue is ___ long! Shall we book in advance next time?",
+        options: ["too", "enough", "a few"],
+        correct: "too",
+        why: "long — прикметник, значення «занадто довга» → too long."
+      },
+      {
+        q: "Good news! There are ___ vegan options on the new menu.",
+        options: ["a little", "a few", "little"],
+        correct: "a few",
+        why: "options — злічувані, контекст позитивний → a few."
+      },
+      {
+        q: "Hurry up! We have ___ time — the café closes in 5 minutes.",
+        options: ["a little", "few", "little"],
+        correct: "little",
+        why: "time — незлічуване, контекст «майже немає» → little."
+      },
+      {
+        q: "Do we have ___ cash to leave a tip for the waiter?",
+        options: ["enough", "too", "many"],
+        correct: "enough",
+        why: "cash — іменник, «достатньо готівки» → enough cash."
+      },
+      {
+        q: "There is ___ cheese and tomatoes on this pizza. Delicious!",
+        options: ["many", "much", "a lot of"],
+        correct: "a lot of",
+        why: "Стверджувальне речення (+) і змішані іменники → a lot of."
+      }
+    ];
+
+    /* ==========================================================================
+       CONFETTI EFFECT (PURE DOM + CSS)
+       ========================================================================== */
+    function launchConfetti() {
+      const colors = ["#0d9488", "#6366f1", "#f43f5e", "#f59e0b", "#10b981", "#38bdf8"];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+        piece.style.animationDelay = (Math.random() * 0.4) + "s";
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4500);
+      }
+    }
+
+    /* ==========================================================================
+       SLIDE RENDERERS (1 TO 14)
+       ========================================================================== */
+    function renderSlideHTML(num) {
+      switch (num) {
+        case 1:
+          return `
+            <div class="slide-card p-8 sm:p-14 text-center relative overflow-hidden">
+              <div class="absolute top-6 left-8 text-3xl sm:text-4xl float-1 select-none opacity-80">☕</div>
+              <div class="absolute top-8 right-10 text-3xl sm:text-4xl float-2 select-none opacity-80">🥐</div>
+              <div class="absolute bottom-8 left-12 text-3xl sm:text-4xl float-3 select-none opacity-80">🥗</div>
+              <div class="absolute bottom-7 right-10 text-3xl sm:text-4xl float-4 select-none opacity-80">🧾</div>
+
+              <span class="inline-block px-4 py-1.5 rounded-full bg-teal-100 text-teal-800 text-xs sm:text-sm font-extrabold uppercase tracking-wider mb-5">
+                Full English Lesson • Level A1–A2
+              </span>
+              <h1 class="text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 tracking-tight mb-4">
+                Quantifiers:<br />
+                <span class="bg-gradient-to-r from-teal-600 to-sky-600 bg-clip-text text-transparent">How Much &amp; How Many?</span>
+              </h1>
+              <p class="text-base sm:text-lg text-slate-600 font-medium max-w-xl mx-auto mb-9">
+                At the Restaurant &amp; Café • Simple English + Українські пояснення
+              </p>
+              <button type="button" onclick="goToSlide(2)" class="px-8 py-4 rounded-full bg-slate-900 hover:bg-teal-600 text-white font-extrabold text-base sm:text-lg shadow-lg transition transform hover:scale-105">
+                Start Lesson →
+              </button>
+            </div>
+          `;
+
+        case 2:
+          return `
+            <div class="slide-card p-6 sm:p-10">
+              <div class="mb-6">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700 bg-teal-100 px-3 py-1 rounded-full">Step 1 • Швидке нагадування</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-3">Countable vs. Uncountable</h2>
+                <p class="text-sm text-slate-500 mt-1">Click each card to flip and see examples! (Натисни на картку, щоб перевернути)</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                <!-- Countable Flip Card -->
+                <div class="flip-wrap h-56 cursor-pointer" onclick="this.classList.toggle('is-flipped')">
+                  <div class="flip-inner w-full h-full">
+                    <div class="flip-face w-full h-full rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100 border-2 border-teal-200 p-6 flex flex-col justify-between">
+                      <div>
+                        <span class="text-3xl">🍎</span>
+                        <h3 class="text-xl font-black text-teal-900 mt-2">Countable (Злічувані)</h3>
+                        <p class="text-sm text-teal-800 mt-1 font-medium">Можна порахувати поштучно: <strong>1, 2, 3...</strong></p>
+                      </div>
+                      <span class="text-xs font-bold text-teal-700 uppercase tracking-wide">Tap to see examples →</span>
+                    </div>
+                    <div class="flip-face flip-back w-full h-full rounded-2xl bg-teal-600 text-white p-6 flex flex-col justify-center gap-2">
+                      <div class="text-xs font-bold uppercase tracking-wider opacity-80">Examples</div>
+                      <div class="text-lg font-bold">1 apple → 3 apples</div>
+                      <div class="text-lg font-bold">2 portions • 4 tables</div>
+                      <div class="text-lg font-bold">5 slices of pizza • 2 cups</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Uncountable Flip Card -->
+                <div class="flip-wrap h-56 cursor-pointer" onclick="this.classList.toggle('is-flipped')">
+                  <div class="flip-inner w-full h-full">
+                    <div class="flip-face w-full h-full rounded-2xl bg-gradient-to-br from-sky-50 to-indigo-100 border-2 border-sky-200 p-6 flex flex-col justify-between">
+                      <div>
+                        <span class="text-3xl">💧</span>
+                        <h3 class="text-xl font-black text-indigo-900 mt-2">Uncountable (Незлічувані)</h3>
+                        <p class="text-sm text-indigo-800 mt-1 font-medium">Рідини, сипучі продукти, абстрактні поняття.</p>
+                      </div>
+                      <span class="text-xs font-bold text-indigo-700 uppercase tracking-wide">Tap to see examples →</span>
+                    </div>
+                    <div class="flip-face flip-back w-full h-full rounded-2xl bg-indigo-600 text-white p-6 flex flex-col justify-center gap-2">
+                      <div class="text-xs font-bold uppercase tracking-wider opacity-80">Examples</div>
+                      <div class="text-lg font-bold">water • coffee • tea • soup</div>
+                      <div class="text-lg font-bold">sugar • cheese • bread • meat</div>
+                      <div class="text-lg font-bold">money • cash • time</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-amber-50 border border-amber-200 px-5 py-3.5 text-sm font-semibold text-amber-900 flex items-center gap-3">
+                <span class="text-xl">💡</span>
+                <span>З незлічуваними <strong>НЕ</strong> ставимо закінчення <strong>-s</strong> і <strong>НЕ</strong> ставимо артикль <strong>a/an</strong> (правильно: <em>water, money</em>).</span>
+              </div>
+            </div>
+          `;
+
+        case 3: {
+          const item = state.sortItems[state.sortIndex];
+          const isDone = state.sortIndex >= state.sortItems.length;
+          return `
+            <div class="slide-card p-6 sm:p-10 text-center">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-6">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700 bg-teal-100 px-3 py-1 rounded-full">Mini-Game • Sort It!</span>
+                <span class="text-sm font-extrabold text-slate-700 bg-slate-100 px-3.5 py-1 rounded-full">Score: ${state.sortScore} / ${state.sortItems.length}</span>
+              </div>
+
+              ${isDone ? `
+                <div class="py-10">
+                  <div class="text-6xl mb-4">🎉</div>
+                  <h2 class="text-3xl font-black text-slate-900 mb-2">Awesome! You sorted all words!</h2>
+                  <p class="text-slate-600 mb-6 font-medium">Final score: <strong>${state.sortScore} / ${state.sortItems.length}</strong></p>
+                  <button type="button" onclick="resetSortGame()" class="px-6 py-3 rounded-full bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-md transition">
+                    Play Again ↺
+                  </button>
+                </div>
+              ` : `
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mb-2">Countable or Uncountable?</h2>
+                <p class="text-sm text-slate-500 mb-6">Item ${state.sortIndex + 1} of ${state.sortItems.length}</p>
+
+                <div id="sort-word-card" class="max-w-sm mx-auto rounded-3xl bg-gradient-to-br from-white to-slate-50 border-2 border-slate-200 shadow-sm py-8 px-6 mb-6">
+                  <div class="text-5xl mb-3">${item.emoji}</div>
+                  <div class="text-3xl font-black text-slate-900">${item.word}</div>
+                  <div class="text-sm font-medium text-slate-400 mt-1">${item.ua}</div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4 mb-4">
+                  <button type="button" onclick="handleSortGuess('countable')" class="px-7 py-3.5 rounded-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-base shadow-md transition transform hover:-translate-y-0.5">
+                    Countable (1, 2, 3)
+                  </button>
+                  <button type="button" onclick="handleSortGuess('uncountable')" class="px-7 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base shadow-md transition transform hover:-translate-y-0.5">
+                    Uncountable (💧)
+                  </button>
+                </div>
+
+                <div class="min-h-[28px] text-sm font-bold ${state.sortFeedback.startsWith('✓') ? 'text-emerald-600' : 'text-rose-600'}">
+                  ${state.sortFeedback}
+                </div>
+              `}
+            </div>
+          `;
+        }
+
+        case 4:
+          return `
+            <div class="slide-card p-6 sm:p-10">
+              <div class="mb-6">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-1 rounded-full">Step 2 • The Big Trio</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-3">MANY • MUCH • A LOT OF</h2>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="rounded-2xl bg-teal-50 border-2 border-teal-200 p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="inline-block px-3 py-1 rounded-full bg-teal-600 text-white text-xs font-black mb-3">MANY</div>
+                    <div class="text-sm font-bold text-teal-900 mb-2">+ Countable plural (множина)</div>
+                    <p class="text-xs text-teal-700 font-medium mb-4">Переважно у питаннях <strong>(?)</strong> та запереченнях <strong>(-)</strong>.</p>
+                  </div>
+                  <div class="bg-white/90 rounded-xl p-3 text-sm">
+                    <div class="font-bold text-slate-900">Are there <span class="text-teal-600">many</span> tables?</div>
+                    <div class="text-xs text-slate-500 mt-1">Чи багато столиків?</div>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-indigo-50 border-2 border-indigo-200 p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="inline-block px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-black mb-3">MUCH</div>
+                    <div class="text-sm font-bold text-indigo-900 mb-2">+ Uncountable (незлічувані)</div>
+                    <p class="text-xs text-indigo-700 font-medium mb-4">Переважно у питаннях <strong>(?)</strong> та запереченнях <strong>(-)</strong>.</p>
+                  </div>
+                  <div class="bg-white/90 rounded-xl p-3 text-sm">
+                    <div class="font-bold text-slate-900">There isn't <span class="text-indigo-600">much</span> sugar.</div>
+                    <div class="text-xs text-slate-500 mt-1">Цукру небагато.</div>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="inline-block px-3 py-1 rounded-full bg-amber-500 text-white text-xs font-black mb-3">A LOT OF ⭐</div>
+                    <div class="text-sm font-bold text-amber-900 mb-2">+ BOTH! (обидва типи)</div>
+                    <p class="text-xs text-amber-800 font-medium mb-4">Супергерой для стверджень <strong>(+)</strong>.</p>
+                  </div>
+                  <div class="bg-white/90 rounded-xl p-3 text-sm">
+                    <div class="font-bold text-slate-900">We have <span class="text-amber-600">a lot of</span> coffee &amp; apples!</div>
+                    <div class="text-xs text-slate-500 mt-1">У нас багато кави та яблук!</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 5:
+          return `
+            <div class="slide-card p-6 sm:p-10">
+              <div class="mb-6">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-1 rounded-full">Questions</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-3">HOW MANY vs. HOW MUCH</h2>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="rounded-2xl bg-teal-50 border-2 border-teal-200 p-5">
+                  <div class="text-lg font-black text-teal-800 mb-1">HOW MANY + злічувані (множина)</div>
+                  <p class="text-sm text-slate-700 font-medium">“How many <strong>portions</strong> do we need?”</p>
+                  <p class="text-sm text-slate-700 font-medium mt-1">“How many <strong>cups</strong> of coffee?”</p>
+                </div>
+                <div class="rounded-2xl bg-indigo-50 border-2 border-indigo-200 p-5">
+                  <div class="text-lg font-black text-indigo-800 mb-1">HOW MUCH + незлічувані (+ ціна)</div>
+                  <p class="text-sm text-slate-700 font-medium">“How much <strong>sugar</strong> do you take?”</p>
+                  <p class="text-sm text-slate-700 font-medium mt-1">“How much <strong>money</strong> is the bill?” / “How much is this?”</p>
+                </div>
+              </div>
+
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Click to reveal the question starter 👇</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                ${[
+                  { q: "___ bottles of water?", a: "HOW MANY", hint: "bottles = множина" },
+                  { q: "___ cash do you have?", a: "HOW MUCH", hint: "cash = незлічуване" },
+                  { q: "___ is this cheesecake?", a: "HOW MUCH", hint: "питання про ціну" }
+                ].map((c) => `
+                  <button type="button" onclick="revealCard(this, '${c.a}', '${c.hint}')" class="rounded-2xl bg-white border-2 border-slate-200 hover:border-sky-400 p-4 text-left transition shadow-sm">
+                    <div class="text-sm font-bold text-slate-800">${c.q}</div>
+                    <div class="reveal-slot mt-2 text-xs font-extrabold text-sky-600 uppercase">Tap to reveal</div>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          `;
+
+        case 6:
+          return `
+            <div class="slide-card p-6 sm:p-10">
+              <div class="mb-5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-1 rounded-full">Interactive Check 1</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Many, Much, or A lot of?</h2>
+              </div>
+
+              <div class="space-y-3">
+                ${CHECK1_DATA.map((item) => {
+                  const chosen = state.check1Answers[item.id];
+                  const isCorrect = chosen === item.correct;
+                  return `
+                    <div class="rounded-2xl bg-white/95 border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="flex-1">
+                        <div class="text-sm sm:text-base font-bold text-slate-800">${item.id + 1}. ${item.text.replace('___', chosen ? `<span class="${isCorrect ? 'text-emerald-600 underline' : 'text-rose-600 underline'}">${chosen}</span>` : '_____')}</div>
+                        ${chosen ? `<div class="text-xs font-semibold mt-1 ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${isCorrect ? '✓ Правильно!' : '✗ Спробуй інший:'} ${item.ua}</div>` : ''}
+                      </div>
+                      <div class="flex gap-2 flex-wrap">
+                        ${item.options.map((opt) => `
+                          <button type="button" onclick="pickCheck1(${item.id}, '${opt}')" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition ${
+                            chosen === opt
+                              ? (opt === item.correct ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-rose-500 border-rose-500 text-white')
+                              : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'
+                          }">${opt}</button>
+                        `).join("")}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+
+        case 7:
+          return `
+            <div class="slide-card p-6 sm:p-10">
+              <div class="mb-6">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-3 py-1 rounded-full">Step 3 • Subtle Difference</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-3">A FEW vs. FEW (Злічувані)</h2>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-6">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black">A FEW (+)</span>
+                    <span class="text-2xl">🔋😊</span>
+                  </div>
+                  <div class="text-lg font-black text-emerald-900 mb-1">Трохи є, і цього вистачає!</div>
+                  <p class="text-sm text-slate-700 bg-white/90 rounded-xl p-3 mt-3 font-medium">
+                    “There are <strong class="text-emerald-700">a few</strong> vegan options. Great!”
+                  </p>
+                </div>
+
+                <div class="rounded-2xl bg-rose-50 border-2 border-rose-200 p-6">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-black">FEW (-)</span>
+                    <span class="text-2xl">🪫😟</span>
+                  </div>
+                  <div class="text-lg font-black text-rose-900 mb-1">Дуже мало, майже немає.</div>
+                  <p class="text-sm text-slate-700 bg-white/90 rounded-xl p-3 mt-3 font-medium">
+                    “There are <strong class="text-rose-700">few</strong> empty tables. We should book in advance.”
+                  </p>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-white/85 border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 text-center">
+                💡 Секрет: маленька літера <strong>“a”</strong> дає позитивне значення (<em>«є трохи — супер!»</em>).
+              </div>
+            </div>
+          `;
+
+        case 8:
+          return `
+            <div class="slide-card p-6 sm:p-10">
+              <div class="mb-6">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-3 py-1 rounded-full">Step 3 • Subtle Difference</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-3">A LITTLE vs. LITTLE (Незлічувані)</h2>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-6">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black">A LITTLE (+)</span>
+                    <span class="text-2xl">☕😊</span>
+                  </div>
+                  <div class="text-lg font-black text-emerald-900 mb-1">Трохи є, і цього вистачає!</div>
+                  <p class="text-sm text-slate-700 bg-white/90 rounded-xl p-3 mt-3 font-medium">
+                    “I have <strong class="text-emerald-700">a little</strong> cash left for a tip.”
+                  </p>
+                </div>
+
+                <div class="rounded-2xl bg-rose-50 border-2 border-rose-200 p-6">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-black">LITTLE (-)</span>
+                    <span class="text-2xl">⌛😟</span>
+                  </div>
+                  <div class="text-lg font-black text-rose-900 mb-1">Дуже мало, майже немає.</div>
+                  <p class="text-sm text-slate-700 bg-white/90 rounded-xl p-3 mt-3 font-medium">
+                    “We have <strong class="text-rose-700">little</strong> time! Our bus leaves soon.”
+                  </p>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-white/85 border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 text-center">
+                💡 Пам'ятай: <strong>a little / little</strong> — тільки для рідин, часу, грошей та інших незлічуваних слів!
+              </div>
+            </div>
+          `;
+
+        case 9:
+          return `
+            <div class="slide-card p-6 sm:p-10">
+              <div class="mb-5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-3 py-1 rounded-full">Interactive Comparison</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Positive (✓) or Negative (✗) Vibe?</h2>
+              </div>
+
+              <div class="space-y-3">
+                ${VIBE_DATA.map((item) => {
+                  const chosen = state.vibeAnswers[item.id];
+                  const isCorrect = chosen === item.correct;
+                  return `
+                    <div class="rounded-2xl bg-white/95 border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="flex-1">
+                        <div class="text-sm sm:text-base font-medium text-slate-800">${item.sentence}</div>
+                        ${chosen ? `<div class="text-xs font-bold mt-1 ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${isCorrect ? '✓' : '✗'} ${item.ua}</div>` : ''}
+                      </div>
+                      <div class="flex gap-2">
+                        <button type="button" onclick="pickVibe(${item.id}, 'pos')" class="px-3.5 py-2 rounded-full text-xs font-extrabold border transition ${
+                          chosen === 'pos'
+                            ? (item.correct === 'pos' ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-rose-500 border-rose-500 text-white')
+                            : 'bg-slate-50 hover:bg-emerald-50 border-slate-200 text-slate-700'
+                        }">Enough / OK 😊</button>
+                        <button type="button" onclick="pickVibe(${item.id}, 'neg')" class="px-3.5 py-2 rounded-full text-xs font-extrabold border transition ${
+                          chosen === 'neg'
+                            ? (item.correct === 'neg' ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-rose-500 border-rose-500 text-white')
+                            : 'bg-slate-50 hover:bg-rose-50 border-slate-200 text-slate-700'
+                        }">Problem 😟</button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+
+        case 10:
+          return `
+            <div class="slide-card p-6 sm:p-10">
+              <div class="mb-5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700 bg-teal-100 px-3 py-1 rounded-full">Master Cheat Sheet</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Уся різниця в одній таблиці</h2>
+              </div>
+
+              <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700">
+                      <th class="p-3.5 font-extrabold">Quantifier</th>
+                      <th class="p-3.5 font-extrabold">Type</th>
+                      <th class="p-3.5 font-extrabold">Meaning (UA)</th>
+                      <th class="p-3.5 font-extrabold">Vibe / Use</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    <tr>
+                      <td class="p-3.5 font-black text-teal-700">many / how many</td>
+                      <td class="p-3.5">Countable plural</td>
+                      <td class="p-3.5">багато / скільки</td>
+                      <td class="p-3.5 font-bold">? / −</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-black text-indigo-700">much / how much</td>
+                      <td class="p-3.5">Uncountable</td>
+                      <td class="p-3.5">багато / скільки (+ ціна)</td>
+                      <td class="p-3.5 font-bold">? / −</td>
+                    </tr>
+                    <tr class="bg-amber-50/60">
+                      <td class="p-3.5 font-black text-amber-700">a lot of</td>
+                      <td class="p-3.5 font-semibold">BOTH!</td>
+                      <td class="p-3.5">багато</td>
+                      <td class="p-3.5 font-bold">+ (супергерой!)</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-black text-emerald-700">a few</td>
+                      <td class="p-3.5">Countable plural</td>
+                      <td class="p-3.5">кілька (вистачає)</td>
+                      <td class="p-3.5 font-bold">+ 😊</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-black text-rose-700">few</td>
+                      <td class="p-3.5">Countable plural</td>
+                      <td class="p-3.5">мало (майже немає)</td>
+                      <td class="p-3.5 font-bold">− 😟</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-black text-emerald-700">a little</td>
+                      <td class="p-3.5">Uncountable</td>
+                      <td class="p-3.5">трохи (вистачає)</td>
+                      <td class="p-3.5 font-bold">+ 😊</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-black text-rose-700">little</td>
+                      <td class="p-3.5">Uncountable</td>
+                      <td class="p-3.5">мало (майже немає)</td>
+                      <td class="p-3.5 font-bold">− 😟</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+
+        case 11:
+          return `
+            <div class="slide-card p-6 sm:p-10">
+              <div class="mb-5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-orange-700 bg-orange-100 px-3 py-1 rounded-full">Bonus Topic</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">TOO vs. ENOUGH</h2>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                <div class="rounded-2xl bg-rose-50 border-2 border-rose-200 p-5">
+                  <div class="text-sm font-black text-rose-700 uppercase mb-2">TOO = «Занадто» (проблема!)</div>
+                  <div class="space-y-2 text-sm text-slate-800">
+                    <div class="bg-white/90 rounded-xl p-3"><strong>TOO + adjective:</strong><br />“The soup is <strong>too</strong> hot.” / “The queue is <strong>too</strong> long.”</div>
+                    <div class="bg-white/90 rounded-xl p-3"><strong>TOO MANY / TOO MUCH + noun:</strong><br />“There are <strong>too many</strong> people.” / “<strong>Too much</strong> salt.”</div>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-5">
+                  <div class="text-sm font-black text-emerald-700 uppercase mb-2">ENOUGH = «Достатньо»</div>
+                  <div class="space-y-2 text-sm text-slate-800">
+                    <div class="bg-white/90 rounded-xl p-3"><strong>adjective + ENOUGH:</strong><br />“Is the coffee warm <strong>enough</strong>?”</div>
+                    <div class="bg-white/90 rounded-xl p-3"><strong>ENOUGH + noun:</strong><br />“Do we have <strong>enough</strong> money to split the bill?”</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 px-5 py-3.5 text-sm font-bold text-amber-900 flex items-center gap-3">
+                <span class="text-xl">⚠️</span>
+                <span>Запам'ятай порядок слів: <strong>big enough</strong> (ПІСЛЯ прикметника), але <strong>enough money</strong> (ПЕРЕД іменником).</span>
+              </div>
+            </div>
+          `;
+
+        case 12:
+          return `
+            <div class="slide-card p-6 sm:p-10">
+              <div class="mb-5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-orange-700 bg-orange-100 px-3 py-1 rounded-full">Interactive Check 2</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Too or Enough?</h2>
+              </div>
+
+              <div class="space-y-3">
+                ${CHECK2_DATA.map((item) => {
+                  const chosen = state.check2Answers[item.id];
+                  const isCorrect = chosen === item.correct;
+                  return `
+                    <div class="rounded-2xl bg-white/95 border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="flex-1">
+                        <div class="text-sm sm:text-base font-bold text-slate-800">${item.id + 1}. ${item.text.replace('___', chosen ? `<span class="${isCorrect ? 'text-emerald-600 underline' : 'text-rose-600 underline'}">${chosen}</span>` : '_____')}</div>
+                        ${chosen ? `<div class="text-xs font-semibold mt-1 ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${isCorrect ? '✓' : '✗'} ${item.ua}</div>` : ''}
+                      </div>
+                      <div class="flex gap-2">
+                        ${item.options.map((opt) => `
+                          <button type="button" onclick="pickCheck2(${item.id}, '${opt}')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border transition ${
+                            chosen === opt
+                              ? (opt === item.correct ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-rose-500 border-rose-500 text-white')
+                              : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'
+                          }">${opt}</button>
+                        `).join("")}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+
+        case 13: {
+          if (state.quizFinished) {
+            return `
+              <div class="slide-card p-8 sm:p-12 text-center">
+                <div class="text-6xl mb-4">🏆</div>
+                <h2 class="text-3xl font-black text-slate-900 mb-2">Final Boss Defeated!</h2>
+                <p class="text-lg text-slate-600 font-semibold mb-6">Your Score: <span class="text-teal-600 font-black">${state.quizScore} / ${BOSS_QUIZ.length}</span></p>
+                <div class="flex justify-center gap-3 flex-wrap">
+                  <button type="button" onclick="resetBossQuiz()" class="px-6 py-3 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition">Retry Quiz ↺</button>
+                  <button type="button" onclick="goToSlide(14)" class="px-6 py-3 rounded-full bg-slate-900 hover:bg-teal-600 text-white font-bold shadow-md transition">Go to Speaking Challenge →</button>
+                </div>
+              </div>
+            `;
+          }
+          const q = BOSS_QUIZ[state.quizIndex];
+          const pct = Math.round(((state.quizIndex + (state.quizAnswered ? 1 : 0)) / BOSS_QUIZ.length) * 100);
+          return `
+            <div class="slide-card p-6 sm:p-10">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-1 rounded-full">Final Boss Quiz • Full Mix</span>
+                <span class="text-sm font-extrabold text-slate-700 bg-slate-100 px-3.5 py-1 rounded-full">Score: ${state.quizScore} / ${BOSS_QUIZ.length}</span>
+              </div>
+
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+                <div class="h-full bg-gradient-to-r from-sky-500 to-teal-500 transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+
+              <div class="text-xs font-bold text-slate-400 uppercase mb-1">Question ${state.quizIndex + 1} of ${BOSS_QUIZ.length}</div>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-6">${q.q}</h2>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                ${q.options.map((opt) => {
+                  let cls = "bg-white hover:bg-sky-50 border-slate-200 text-slate-800";
+                  if (state.quizAnswered) {
+                    if (opt === q.correct) cls = "bg-emerald-500 border-emerald-500 text-white";
+                    else if (opt === state.quizSelected) cls = "bg-rose-500 border-rose-500 text-white";
+                    else cls = "bg-slate-50 border-slate-200 text-slate-400";
+                  }
+                  return `
+                    <button type="button" ${state.quizAnswered ? "disabled" : ""} onclick="answerBossQuiz('${opt}')" class="p-4 rounded-2xl border-2 font-extrabold text-base transition ${cls}">
+                      ${opt}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+
+              ${state.quizAnswered ? `
+                <div class="rounded-2xl ${state.quizSelected === q.correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'} border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="text-sm font-semibold"><strong>${state.quizSelected === q.correct ? '✓ Correct!' : '✗ Almost!'}</strong> ${q.why}</div>
+                  <button type="button" onclick="nextBossQuiz()" class="px-5 py-2 rounded-full bg-slate-900 text-white text-sm font-bold whitespace-nowrap">
+                    ${state.quizIndex === BOSS_QUIZ.length - 1 ? 'See Results 🏆' : 'Next →'}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        case 14:
+          return `
+            <div class="slide-card p-6 sm:p-10 text-center">
+              <span class="inline-block px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wider mb-3">
+                Wrap-Up • Speaking Challenge
+              </span>
+              <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mb-2">Your Turn to Speak! 🎤</h2>
+              <p class="text-sm text-slate-500 mb-7">Answer these 3 questions aloud (Відповідай усно вголос):</p>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left mb-8">
+                <div class="rounded-2xl bg-teal-50 border-2 border-teal-200 p-5">
+                  <div class="text-2xl mb-2">☕</div>
+                  <div class="text-xs font-black text-teal-700 uppercase mb-1">Prompt 1</div>
+                  <p class="text-sm font-bold text-slate-800">“How much coffee or tea do you drink every day?”</p>
+                </div>
+                <div class="rounded-2xl bg-orange-50 border-2 border-orange-200 p-5">
+                  <div class="text-2xl mb-2">🍝</div>
+                  <div class="text-xs font-black text-orange-700 uppercase mb-1">Prompt 2</div>
+                  <p class="text-sm font-bold text-slate-800">“Is there a café in your city where portions are <strong>too</strong> big?”</p>
+                </div>
+                <div class="rounded-2xl bg-indigo-50 border-2 border-indigo-200 p-5">
+                  <div class="text-2xl mb-2">🍽️</div>
+                  <div class="text-xs font-black text-indigo-700 uppercase mb-1">Prompt 3</div>
+                  <p class="text-sm font-bold text-slate-800">“Imagine we are in a restaurant: say 1 sentence with <strong>a few</strong> and 1 with <strong>a little</strong>.”</p>
+                </div>
+              </div>
+
+              <button type="button" onclick="restartPresentation()" class="px-8 py-3.5 rounded-full bg-slate-900 hover:bg-indigo-600 text-white font-extrabold shadow-lg transition transform hover:scale-105">
+                Restart Presentation ↺
+              </button>
+            </div>
+          `;
+      }
+    }
+
+    /* ==========================================================================
+       INTERACTIVE HANDLERS
+       ========================================================================== */
+    function renderCurrentSlide() {
+      document.body.setAttribute("data-theme", THEME_MAP[state.current] || "mint");
+      document.getElementById("slide-stage").innerHTML = renderSlideHTML(state.current);
+      document.getElementById("slide-counter").textContent = `${state.current} / ${TOTAL_SLIDES}`;
+      document.getElementById("top-progress").style.width = `${(state.current / TOTAL_SLIDES) * 100}%`;
+
+      document.getElementById("btn-prev").disabled = state.current === 1;
+      document.getElementById("btn-next").disabled = state.current === TOTAL_SLIDES;
+
+      renderDots();
+    }
+
+    function renderDots() {
+      const box = document.getElementById("dots-container");
+      box.innerHTML = "";
+      for (let i = 1; i <= TOTAL_SLIDES; i++) {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.setAttribute("aria-label", `Go to slide ${i}`);
+        dot.className = `progress-dot h-2.5 rounded-full ${i === state.current ? "active" : "w-2.5 bg-slate-900/20 hover:bg-slate-900/40"}`;
+        dot.onclick = () => goToSlide(i);
+        box.appendChild(dot);
+      }
+    }
+
+    function goToSlide(n) {
+      if (n < 1 || n > TOTAL_SLIDES) return;
+      state.current = n;
+      renderCurrentSlide();
+    }
+
+    function handleSortGuess(guess) {
+      const item = state.sortItems[state.sortIndex];
+      const card = document.getElementById("sort-word-card");
+      if (guess === item.type) {
+        state.sortScore += 1;
+        state.sortFeedback = `✓ Yes! "${item.word}" is ${item.type}!`;
+        if (card) card.classList.add("animate-bounce-pop");
+        setTimeout(() => {
+          state.sortIndex += 1;
+          renderCurrentSlide();
+        }, 550);
+      } else {
+        state.sortFeedback = `✗ Try again! Can you count "${item.word}" (1, 2, 3)?`;
+        if (card) {
+          card.classList.remove("animate-shake");
+          void card.offsetWidth;
+          card.classList.add("animate-shake");
+        }
+        renderCurrentSlide();
+      }
+    }
+
+    function resetSortGame() {
+      state.sortIndex = 0;
+      state.sortScore = 0;
+      state.sortFeedback = "";
+      renderCurrentSlide();
+    }
+
+    function revealCard(btn, answer, hint) {
+      const slot = btn.querySelector(".reveal-slot");
+      if (slot) {
+        slot.textContent = `${answer} — ${hint}`;
+        slot.className = "reveal-slot mt-2 text-xs font-black text-emerald-600";
+        btn.classList.add("border-emerald-300", "bg-emerald-50", "animate-bounce-pop");
+      }
+    }
+
+    function pickCheck1(id, val) {
+      state.check1Answers[id] = val;
+      renderCurrentSlide();
+    }
+
+    function pickVibe(id, val) {
+      state.vibeAnswers[id] = val;
+      renderCurrentSlide();
+    }
+
+    function pickCheck2(id, val) {
+      state.check2Answers[id] = val;
+      renderCurrentSlide();
+    }
+
+    function answerBossQuiz(opt) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      state.quizSelected = opt;
+      if (opt === BOSS_QUIZ[state.quizIndex].correct) {
+        state.quizScore += 1;
+      }
+      renderCurrentSlide();
+    }
+
+    function nextBossQuiz() {
+      if (state.quizIndex < BOSS_QUIZ.length - 1) {
+        state.quizIndex += 1;
+        state.quizAnswered = false;
+        state.quizSelected = null;
+      } else {
+        state.quizFinished = true;
+        launchConfetti();
+      }
+      renderCurrentSlide();
+    }
+
+    function resetBossQuiz() {
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizAnswered = false;
+      state.quizSelected = null;
+      state.quizFinished = false;
+      renderCurrentSlide();
+    }
+
+    function restartPresentation() {
+      state.current = 1;
+      state.sortIndex = 0;
+      state.sortScore = 0;
+      state.sortFeedback = "";
+      state.check1Answers = {};
+      state.vibeAnswers = {};
+      state.check2Answers = {};
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizAnswered = false;
+      state.quizSelected = null;
+      state.quizFinished = false;
+      renderCurrentSlide();
+    }
+
+    // Navigation buttons & keyboard arrows / Space
+    document.getElementById("btn-prev").addEventListener("click", () => goToSlide(state.current - 1));
+    document.getElementById("btn-next").addEventListener("click", () => goToSlide(state.current + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") {
+        if (state.current < TOTAL_SLIDES) {
+          e.preventDefault();
+          goToSlide(state.current + 1);
+        }
+      } else if (e.key === "ArrowLeft") {
+        if (state.current > 1) {
+          e.preventDefault();
+          goToSlide(state.current - 1);
+        }
+      }
+    });
+
+    // Initial render
+    window.addEventListener("load", renderCurrentSlide);
+    renderCurrentSlide();
+  </script>
+</body>
+</html>
